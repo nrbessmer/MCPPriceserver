@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP — Universal Price Server Guide</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #ffffff;
+  --page:        #f7f7f5;
+  --card:        #ffffff;
+  --border:      #e4e4e0;
+  --ink:         #111111;
+  --text:        #2d2d2d;
+  --sub:         #555555;
+  --muted:       #888888;
+  --teal:        #0a6b5e;
+  --teal-bg:     #eaf4f2;
+  --blue:        #1a4fa8;
+  --blue-bg:     #eef2fb;
+  --amber:       #a84e00;
+  --amber-bg:    #fdf3ea;
+  --green:       #1a6b2e;
+  --green-bg:    #eaf5ed;
+  --red:         #b82222;
+  --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--page);
+  font-family: var(--sans);
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── LAYOUT ── */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: #1a1a1a;
+  padding: 28px 0 60px;
+}
+
+.sidebar-brand {
+  padding: 0 20px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  margin-bottom: 16px;
+}
+
+.sidebar-brand-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5ecfbf;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.sidebar-brand h1 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f0f0ee;
+  line-height: 1.3;
+}
+
+.sidebar-nav { padding: 0 10px; }
+
+.nav-group-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  padding: 16px 10px 5px;
+  display: block;
+}
+
+.nav-link {
+  display: block;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  border-radius: 5px;
+  transition: all 0.12s;
+  line-height: 1.4;
+}
+.nav-link:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.9); }
+.nav-link.active { background: rgba(94,207,191,0.15); color: #5ecfbf; }
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex: 1;
+  min-width: 0;
+  max-width: 760px;
+  padding: 56px 64px 100px;
+  background: var(--bg);
+}
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { padding: 36px 24px 80px; max-width: 100%; }
+}
+
+/* ── HERO ── */
+.hero {
+  margin-bottom: 60px;
+  padding-bottom: 40px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  display: block;
+  margin-bottom: 16px;
+}
+
+.hero h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.hero-desc {
+  font-size: 17px;
+  color: var(--sub);
+  max-width: 560px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+
+.hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.pill.active { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
+
+/* ── SECTION ── */
+.section { margin-bottom: 72px; scroll-margin-top: 32px; }
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-header-left { flex: 1; min-width: 0; }
+
+.section-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 5px;
+}
+
+.section-header h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* ── CLIP BUTTON ── */
+.clip-btn {
+  flex-shrink: 0; display: flex; align-items: center; gap: 5px;
+  background: var(--page); border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 12px; font-family: var(--mono); font-size: 11px; color: var(--muted);
+  cursor: pointer; transition: all 0.12s; white-space: nowrap; margin-top: 2px;
+}
+.clip-btn:hover { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
+.clip-btn.clipped { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
+.clip-btn svg { width: 12px; height: 12px; }
+
+/* ── PROSE ── */
+.prose p { font-size: 16px; color: var(--text); margin-bottom: 14px; line-height: 1.8; }
+.prose p:last-child { margin-bottom: 0; }
+.prose p strong { color: var(--ink); font-weight: 600; }
+.prose ul { margin: 10px 0 14px 22px; }
+.prose li { font-size: 16px; color: var(--text); margin-bottom: 8px; line-height: 1.75; }
+.prose li strong { color: var(--ink); font-weight: 600; }
+
+/* ── CODE BLOCKS ── */
+.code-block {
+  background: #1e1e1e; border-radius: 7px; margin: 18px 0; overflow: hidden; border: 1px solid #333;
+}
+.code-head {
+  background: #2a2a2a; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #333;
+}
+.code-fname { font-family: var(--mono); font-size: 11px; color: #888; letter-spacing: 0.02em; }
+.copy-btn {
+  background: #333; border: 1px solid #444; border-radius: 4px; color: #888;
+  font-family: var(--mono); font-size: 11px; padding: 3px 10px; cursor: pointer;
+  display: flex; align-items: center; gap: 4px; transition: all 0.12s;
+}
+.copy-btn:hover { background: #3a3a3a; color: #ccc; }
+.copy-btn.copied { background: #1a3020; color: #4caf50; border-color: #2a5030; }
+.code-block pre {
+  padding: 18px 20px; font-family: var(--mono); font-size: 13px; line-height: 1.7; color: #d4d4d4; overflow-x: auto; white-space: pre; tab-size: 4;
+}
+
+/* ── CALLOUTS ── */
+.callout {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-radius: 6px; margin: 16px 0; font-size: 15px; line-height: 1.75;
+}
+.callout-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+.callout-text { color: var(--text); }
+.callout.tip  { background: var(--green-bg); }
+.callout.note { background: var(--blue-bg); }
+.callout.warn { background: #fff8e4; border-left: 3px solid #d4940a; }
+
+/* ── INFO CARDS & TABLES ── */
+.card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.info-card { background: var(--page); border: 1px solid var(--border); border-radius: 7px; padding: 16px 20px; }
+.info-card h4 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.info-card p { font-size: 14px; color: var(--sub); line-height: 1.65; }
+
+.data-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+.data-table th { text-align: left; padding: 9px 14px; background: var(--page); font-family: var(--mono); font-size: 10px; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--border); }
+.data-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+
+code { font-family: var(--mono); font-size: 13px; background: #f0f0ee; color: var(--amber); padding: 1px 6px; border-radius: 3px; border: 1px solid var(--border); }
+
+/* ── FLOW DIAGRAM ── */
+.flow { display: flex; align-items: center; margin: 20px 0; padding: 18px 22px; background: var(--page); border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; gap: 0; }
+.flow-step { display: flex; flex-direction: column; flex-shrink: 0; }
+.flow-box { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 14px; font-family: var(--mono); font-size: 12px; color: var(--text); text-align: center; }
+.flow-box.accent { border-color: var(--teal); color: var(--teal); background: var(--teal-bg); }
+.flow-arrow { color: var(--border); font-size: 20px; padding: 0 10px; flex-shrink: 0; margin-bottom: 16px; }
+.flow-label { font-size: 10px; color: var(--muted); text-align: center; margin-top: 4px; font-family: var(--mono); }
+
+/* ── STEP LIST ── */
+.step-list { margin: 16px 0; }
+.step-item { display: grid; grid-template-columns: 30px 1fr; gap: 0 14px; margin-bottom: 18px; position: relative; }
+.step-item::before { content: ''; position: absolute; left: 14px; top: 34px; bottom: -18px; width: 2px; background: var(--border); }
+.step-item:last-child::before { display: none; }
+.step-num { width: 30px; height: 30px; border-radius: 6px; background: var(--teal-bg); color: var(--teal); font-family: var(--mono); font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
+.step-body { padding-top: 4px; }
+.step-body h4 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+.step-body p { font-size: 14px; color: var(--sub); line-height: 1.7; margin-bottom: 8px; }
+
+/* ── CLIPPED PANEL ── */
+.clipped-panel { position: fixed; top: 0; right: 0; bottom: 0; width: 320px; background: var(--bg); border-left: 1px solid var(--border); transform: translateX(100%); transition: transform 0.22s ease; z-index: 500; display: flex; flex-direction: column; box-shadow: -4px 0 20px rgba(0,0,0,0.06); }
+.clipped-panel.open { transform: translateX(0); }
+.clipped-head { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.clipped-head h3 { font-size: 14px; font-weight: 600; color: var(--ink); }
+.clipped-head-btns { display: flex; gap: 8px; }
+.panel-btn { background: none; border: 1px solid var(--border); border-radius: 5px; padding: 4px 10px; font-family: var(--mono); font-size: 11px; color: var(--sub); cursor: pointer; transition: all 0.12s; }
+.panel-btn:hover { background: var(--teal-bg); color: var(--teal); }
+.clipped-body { flex: 1; overflow-y: auto; padding: 14px; }
+.clipped-item { background: var(--page); border: 1px solid var(--border); border-radius: 6px; padding: 12px 14px; margin-bottom: 8px; position: relative; }
+.clipped-item-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; padding-right: 24px; }
+.clipped-item-preview { font-size: 12px; color: var(--muted); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.clipped-remove { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 15px; }
+.clipped-footer { padding: 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+.clipped-footer button { flex: 1; padding: 9px; border-radius: 6px; font-family: var(--mono); font-size: 12px; cursor: pointer; border: 1px solid var(--border); background: var(--page); color: var(--sub); }
+.clipped-footer button.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+/* ── CLIP TOGGLE & TOAST ── */
+.clip-toggle { position: fixed; top: 16px; right: 16px; background: var(--ink); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-family: var(--mono); font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 6px; z-index: 400; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.clip-badge { background: var(--teal); color: white; border-radius: 3px; font-size: 10px; padding: 1px 6px; display: none; }
+.clip-badge.on { display: inline-block; }
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: #5ecfbf; font-family: var(--mono); font-size: 12px; padding: 9px 16px; border-radius: 6px; opacity: 0; pointer-events: none; transition: all 0.18s; transform: translateY(6px); z-index: 1000; }
+.toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div class="layout">
+
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <span class="sidebar-brand-tag">Protocol Guide</span>
+    <h1>Universal Price<br>Server</h1>
+  </div>
+  <div class="sidebar-nav">
+    <span class="nav-group-label">Foundations</span>
+    <a class="nav-link" href="#what">The Concept</a>
+    <a class="nav-link" href="#why">Why It Matters</a>
+    <a class="nav-link" href="#architecture">Architecture</a>
+    <a class="nav-link" href="#primitives">Core Attributes</a>
+    <span class="nav-group-label">Build</span>
+    <a class="nav-link" href="#install">Installation</a>
+    <a class="nav-link" href="#first-server">First Server</a>
+    <a class="nav-link" href="#tools">Defining Tools</a>
+    <a class="nav-link" href="#resources">Resources</a>
+    <a class="nav-link" href="#prompts">Prompts</a>
+    <span class="nav-group-label">Connect & Deploy</span>
+    <a class="nav-link" href="#transport">Transports</a>
+    <a class="nav-link" href="#claude-desktop">Claude Desktop</a>
+    <a class="nav-link" href="#fly-io">Deploy to Fly.io</a>
+    <span class="nav-group-label">Production</span>
+    <a class="nav-link" href="#auth">Auth & Security</a>
+    <a class="nav-link" href="#validation">Validation</a>
+    <a class="nav-link" href="#errors">Error Handling</a>
+    <a class="nav-link" href="#rate-limits">Rate Limiting</a>
+    <span class="nav-group-label">Growth & Reference</span>
+    <a class="nav-link" href="#promote">Promotion Strategy</a>
+    <a class="nav-link" href="#db-query">Database Query</a>
+    <a class="nav-link" href="#multi-server">Multi-Server</a>
+    <a class="nav-link" href="#vs-rest">MCP vs REST</a>
+    <a class="nav-link" href="#checklist">Launch Checklist</a>
+  </div>
+</nav>
+
+<main class="main">
+  <div class="hero">
+    <span class="hero-eyebrow">Financial Services — 2026</span>
+    <h2>Universal Read-Only<br><em>Price Proxy</em></h2>
+    <p class="hero-desc">Deploy a stateless financial proxy that provides 10-year comprehensive performance data for any global Stock or ETF — stateless, secure, and ready to deploy to Fly.io.</p>
+    <div class="hero-pills">
+      <span class="pill active">Universal</span>
+      <span class="pill">Python</span>
+      <span class="pill">FastMCP</span>
+      <span class="pill">Fly.io</span>
+      <span class="pill">Read-Only</span>
+    </div>
+  </div>
+
+  <div class="section" id="what">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Foundations — 01</span><h2>The Concept</h2></div>
+      <button class="clip-btn" onclick="clipSection('what', 'The Concept')">Clip</button>
+    </div>
+    <div class="prose">
+      <p>A <strong>Universal Read-Only Price Server</strong> is a stateless bridge between AI models and financial markets. By removing hardwired data, the server fetches live context for <em>any</em> ticker symbol.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step"><div class="flow-box accent">AI Agent</div><div class="flow-label">MCP Client</div></div>
+      <div class="flow-arrow">↔</div>
+      <div class="flow-step"><div class="flow-box">Price Server</div><div class="flow-label">FastMCP</div></div>
+      <div class="flow-arrow">↔</div>
+      <div class="flow-step"><div class="flow-box">yfinance</div><div class="flow-label">Public Market Data</div></div>
+    </div>
+  </div>
+
+  <div class="section" id="why">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Foundations — 02</span><h2>Why It Matters</h2></div>
+      <button class="clip-btn" onclick="clipSection('why', 'Why It Matters')">Clip</button>
+    </div>
+    <div class="prose">
+      <p>Hardcoding data limits the agent's utility. A universal server acts dynamically. If a user asks about `AAPL`, the server retrieves it. If they ask about `BTC-USD`, it pivots instantly.</p>
+    </div>
+  </div>
+
+  <div class="section" id="architecture">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Foundations — 03</span><h2>Architecture</h2></div>
+      <button class="clip-btn" onclick="clipSection('architecture', 'Architecture')">Clip</button>
+    </div>
+    <div class="prose">
+      <p>MCP standardizes the handshake. The Client requests the Server's capabilities, and the Server responds with its available Tools and Resources.</p>
+    </div>
+  </div>
+
+  <div class="section" id="primitives">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Foundations — 04</span><h2>Core Attributes</h2></div>
+      <button class="clip-btn" onclick="clipSection('primitives', 'Core Attributes')">Clip</button>
+    </div>
+    <div class="prose">
+      <p>We provide a <strong>Performance Spectrum</strong> rather than just a quote.</p>
+      <ul>
+        <li><strong>Short-Term:</strong> 1D, 1W</li>
+        <li><strong>Medium-Term:</strong> 1M, 3M, 1Y</li>
+        <li><strong>Long-Term:</strong> YTD, 10Y</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section" id="install">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Build — 05</span><h2>Installation</h2></div>
+      <button class="clip-btn" onclick="clipSection('install', 'Installation')">Clip</button>
+    </div>
+    <div class="code-block">
+      <div class="code-head"><span class="code-fname">Terminal</span></div>
+      <pre>python -m venv venv
+source venv/bin/activate
+pip install "mcp[cli]" yfinance fastapi uvicorn sse-starlette</pre>
+    </div>
+  </div>
+
+  <div class="section" id="first-server">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Build — 06</span><h2>First Server</h2></div>
+      <button class="clip-btn" onclick="clipSection('first-server', 'First Server')">Clip</button>
+    </div>
+    <div class="prose"><p>Initialize FastMCP to act as the core routing layer.</p></div>
+  </div>
+
+  <div class="section" id="tools">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Build — 07</span><h2>Defining Tools</h2></div>
+      <button class="clip-btn" onclick="clipSection('tools', 'Defining Tools')">Clip</button>
+    </div>
+    <div class="prose"><p>Here is the core logic calculating the 10-year performance spectrum using `yfinance`.</p></div>
+    <div class="code-block">
+      <div class="code-head"><span class="code-fname">main.py</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+      <pre>import yfinance as yf
+from mcp.server.fastmcp import FastMCP
+from fastapi import FastAPI
+
+# Initialize both FastAPI (for Fly.io routing) and FastMCP
+app = FastAPI()
+mcp = FastMCP("UniversalPriceServer")
+
+def get_return(df, periods_ago):
+    if len(df) < abs(periods_ago): return None
+    start = df['Close'].iloc[periods_ago]
+    end = df['Close'].iloc[-1]
+    return round(((end - start) / start) * 100, 2)
+
+@mcp.tool()
+def get_comprehensive_performance(symbol: str) -> dict:
+    """Fetch live price and 1D, 1W, 1M, 3M, 1Y, YTD, 10Y performance."""
+    ticker = yf.Ticker(symbol.upper())
+    hist = ticker.history(period="10y")
+    ytd = ticker.history(period="ytd")
+    
+    if hist.empty: return {"error": f"Ticker {symbol} not found."}
+
+    return {
+        "symbol": symbol.upper(),
+        "price": round(hist['Close'].iloc[-1], 2),
+        "performance": {
+            "1D": get_return(hist, -2),
+            "1W": get_return(hist, -6),
+            "1M": get_return(hist, -22),
+            "3M": get_return(hist, -64),
+            "1Y": get_return(hist, -253),
+            "YTD": get_return(ytd, 0),
+            "10Y": get_return(hist, 0)
+        }
+    }
+
+# Bind MCP to FastAPI for SSE Transport (Required for Remote/Fly.io)
+mcp.add_transport("sse", app)
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8080)</pre>
+    </div>
+  </div>
+
+  <div class="section" id="resources">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Build — 08</span><h2>Resources</h2></div>
+      <button class="clip-btn" onclick="clipSection('resources', 'Resources')">Clip</button>
+    </div>
+    <div class="prose"><p>Expose read-only schemas so the AI knows how to interpret the data structure.</p></div>
+  </div>
+
+  <div class="section" id="prompts">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Build — 09</span><h2>Prompts</h2></div>
+      <button class="clip-btn" onclick="clipSection('prompts', 'Prompts')">Clip</button>
+    </div>
+    <div class="prose"><p>Slash commands help guide the AI's standard analysis template.</p></div>
+  </div>
+
+  <div class="section" id="transport">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Connect — 10</span><h2>Transports</h2></div>
+      <button class="clip-btn" onclick="clipSection('transport', 'Transports')">Clip</button>
+    </div>
+    <div class="prose"><p>Use <strong>stdio</strong> for local Claude Desktop and <strong>SSE</strong> (Server-Sent Events) for remote deployment.</p></div>
+  </div>
+
+  <div class="section" id="claude-desktop">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Connect — 11</span><h2>Claude Desktop</h2></div>
+      <button class="clip-btn" onclick="clipSection('claude-desktop', 'Claude Desktop')">Clip</button>
+    </div>
+    <div class="prose"><p>Configure <code>claude_desktop_config.json</code> with the absolute path to your local script.</p></div>
+  </div>
+
+  <div class="section" id="fly-io">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Deploy — 12</span><h2>Deploy to Fly.io</h2></div>
+      <button class="clip-btn" onclick="clipSection('fly-io', 'Fly.io Deployment')">Clip</button>
+    </div>
+    <div class="prose">
+      <p>To make your server accessible globally, deploy it to <strong>Fly.io</strong> using Server-Sent Events (SSE). Follow these exact steps in your terminal to containerize and deploy.</p>
+    </div>
+    
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Create the Dockerfile</h4>
+          <p>Create a file named <code>Dockerfile</code> in your project root.</p>
+          <div class="code-block">
+            <div class="code-head"><span class="code-fname">Dockerfile</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre>FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8080
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Create Requirements</h4>
+          <p>Create <code>requirements.txt</code>.</p>
+          <div class="code-block">
+            <div class="code-head"><span class="code-fname">requirements.txt</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre>mcp[cli]
+yfinance
+fastapi
+uvicorn
+sse-starlette</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Terminal Deployment Commands</h4>
+          <p>Run the following commands in your terminal to launch the app on Fly.io.</p>
+          <div class="code-block">
+            <div class="code-head"><span class="code-fname">Terminal</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre># 1. Authenticate with Fly.io
+fly auth login
+
+# 2. Initialize the project (creates fly.toml)
+fly launch --no-deploy
+
+# 3. Deploy the container
+fly deploy
+
+# 4. Get your live URL
+fly status</pre>
+          </div>
+          <div class="callout tip">
+            <div class="callout-icon">💡</div>
+            <div class="callout-text">Once deployed, your MCP SSE endpoint will be available at <code>https://[your-app-name].fly.dev/sse</code>.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="auth">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Production — 13</span><h2>Auth & Security</h2></div>
+      <button class="clip-btn" onclick="clipSection('auth', 'Auth')">Clip</button>
+    </div>
+    <div class="prose"><p>If deploying remotely, wrap your FastAPI endpoints with standard API Key authentication to prevent abuse.</p></div>
+  </div>
+
+  <div class="section" id="validation">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Production — 14</span><h2>Validation</h2></div>
+      <button class="clip-btn" onclick="clipSection('validation', 'Validation')">Clip</button>
+    </div>
+    <div class="prose"><p>Ensure ticker symbols are sanitized and `.upper()` is applied before querying yfinance.</p></div>
+  </div>
+
+  <div class="section" id="errors">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Production — 15</span><h2>Error Handling</h2></div>
+      <button class="clip-btn" onclick="clipSection('errors', 'Errors')">Clip</button>
+    </div>
+    <div class="prose"><p>Always return a structured dictionary with an `"error"` key rather than raising fatal Python exceptions.</p></div>
+  </div>
+
+  <div class="section" id="rate-limits">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Production — 16</span><h2>Rate Limiting</h2></div>
+      <button class="clip-btn" onclick="clipSection('rate-limits', 'Rate Limits')">Clip</button>
+    </div>
+    <div class="prose"><p>Implement simple memory caching (like `@lru_cache`) for ticker histories to avoid yfinance IP bans.</p></div>
+  </div>
+
+  <div class="section" id="promote">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Growth — 17</span><h2>Promotion Strategy</h2></div>
+      <button class="clip-btn" onclick="clipSection('promote', 'Promotion Strategy')">Clip</button>
+    </div>
+    <div class="step-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Registry Dominance</h4>
+          <p>Submit your live Fly.io URL to <strong>Smithery.ai</strong> and <strong>mcp-directory.com</strong>. Use tags like #finance and #stateless.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>GitHub Optimization</h4>
+          <p>Create a README with a demo video showing the 10-year CAGR analysis. Include the Fly.io deployment instructions.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Social Showcase</h4>
+          <p>Tag @AnthropicAI on X/LinkedIn with a screenshot of Claude instantly graphing a 10-year return using your new Universal Server.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section" id="db-query">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Reference — 18</span><h2>Database Query</h2></div>
+      <button class="clip-btn" onclick="clipSection('db-query', 'DB Query')">Clip</button>
+    </div>
+    <div class="prose"><p>If you later decide to track portfolios, utilize local SQLite files instead of hardcoding dictionaries to maintain the "Universal" pattern.</p></div>
+  </div>
+
+  <div class="section" id="multi-server">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Reference — 19</span><h2>Multi-Server</h2></div>
+      <button class="clip-btn" onclick="clipSection('multi-server', 'Multi-Server')">Clip</button>
+    </div>
+    <div class="prose"><p>Claude can connect to multiple MCP servers simultaneously. Your Price Server can work alongside a separate "News Server."</p></div>
+  </div>
+
+  <div class="section" id="vs-rest">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Reference — 20</span><h2>MCP vs REST</h2></div>
+      <button class="clip-btn" onclick="clipSection('vs-rest', 'MCP vs REST')">Clip</button>
+    </div>
+    <div class="prose"><p>MCP wraps standard API patterns in LLM-friendly schema descriptions, giving the agent autonomous execution context.</p></div>
+  </div>
+
+  <div class="section" id="checklist">
+    <div class="section-header">
+      <div class="section-header-left"><span class="section-tag">Reference — 21</span><h2>Launch Checklist</h2></div>
+      <button class="clip-btn" onclick="clipSection('checklist', 'Checklist')">Clip</button>
+    </div>
+    <div class="step-list">
+      <div class="step-item"><div class="step-num">✓</div><div class="step-body"><h4>Verified Tools</h4><p>10-year logic tested and handles empty responses.</p></div></div>
+      <div class="step-item"><div class="step-num">✓</div><div class="step-body"><h4>Universal</h4><p>No hardcoded stock symbols.</p></div></div>
+      <div class="step-item"><div class="step-num">✓</div><div class="step-body"><h4>Deployed</h4><p>Fly.io container successfully built and routing SSE.</p></div></div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<div class="clipped-panel" id="clippedPanel">
+  <div class="clipped-head">
+    <h3>Clipped Notes</h3>
+    <div class="clipped-head-btns">
+      <button class="panel-btn danger" onclick="clearClips()">Clear All</button>
+      <button class="panel-btn" onclick="togglePanel()">Close</button>
+    </div>
+  </div>
+  <div class="clipped-body" id="clippedBody"><div class="clipped-empty">Click "Clip" on any section to save notes here.</div></div>
+  <div class="clipped-footer">
+    <button onclick="copyAllClipped()">Copy All</button>
+    <button class="primary" onclick="exportClipped()">Export .md</button>
+  </div>
+</div>
+
+<button class="clip-toggle" onclick="togglePanel()">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect></svg>
+  Clips <span class="clip-badge" id="clipBadge">0</span>
+</button>
+
+<script>
+let clips = {};
+
+function clipSection(id, title) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.querySelector('.prose')?.innerText || el.querySelector('.code-block pre')?.innerText || el.querySelector('.step-list')?.innerText;
+  clips[id] = { title, text };
+  updatePanel();
+  toast('Clipped: ' + title);
+}
+
+function updatePanel() {
+  const body = document.getElementById('clippedBody');
+  const badge = document.getElementById('clipBadge');
+  const keys = Object.keys(clips);
+  badge.textContent = keys.length;
+  badge.classList.toggle('on', keys.length > 0);
+
+  if (!keys.length) {
+    body.innerHTML = '<div class="clipped-empty">Click "Clip" on any section to save notes here.</div>';
+    return;
+  }
+  body.innerHTML = keys.map(id => `
+    <div class="clipped-item">
+      <button class="clipped-remove" onclick="removeClip('${id}')">&times;</button>
+      <div class="clipped-item-title">${clips[id].title}</div>
+      <div class="clipped-item-preview">${clips[id].text.substring(0, 80)}...</div>
+    </div>
+  `).join('');
+}
+
+function removeClip(id) { delete clips[id]; updatePanel(); }
+function clearClips() { if (confirm('Clear all?')) { clips = {}; updatePanel(); } }
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+  });
+}
+
+function copyAllClipped() {
+  const keys = Object.keys(clips);
+  if (!keys.length) return;
+  const md = keys.map(id => '## ' + clips[id].title + '\n\n' + clips[id].text).join('\n\n---\n\n');
+  navigator.clipboard.writeText(md).then(() => toast('All clips copied'));
+}
+
+function exportClipped() {
+  const keys = Object.keys(clips);
+  if (!keys.length) { toast('Nothing clipped'); return; }
+  const md = keys.map(id => '## ' + clips[id].title + '\n\n' + clips[id].text).join('\n\n---\n\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], {type:'text/markdown'}));
+  a.download = 'mcp-notes.md';
+  a.click();
+  toast('Exported mcp-notes.md');
+}
+
+function togglePanel() {
+  document.getElementById('clippedPanel').classList.toggle('open');
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.nav-link').forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href').endsWith(e.target.id));
+      });
+    }
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+</body></html>

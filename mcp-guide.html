@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MCP — Soup to Nuts</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:          #ffffff;
+  --page:        #f7f7f5;
+  --card:        #ffffff;
+  --border:      #e4e4e0;
+  --ink:         #111111;
+  --text:        #2d2d2d;
+  --sub:         #555555;
+  --muted:       #888888;
+  --teal:        #0a6b5e;
+  --teal-bg:     #eaf4f2;
+  --blue:        #1a4fa8;
+  --blue-bg:     #eef2fb;
+  --amber:       #a84e00;
+  --amber-bg:    #fdf3ea;
+  --green:       #1a6b2e;
+  --green-bg:    #eaf5ed;
+  --red:         #b82222;
+  --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --mono: 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--page);
+  font-family: var(--sans);
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── LAYOUT ── */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: #1a1a1a;
+  padding: 28px 0 60px;
+}
+
+.sidebar-brand {
+  padding: 0 20px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  margin-bottom: 16px;
+}
+
+.sidebar-brand-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #5ecfbf;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.sidebar-brand h1 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f0f0ee;
+  line-height: 1.3;
+}
+
+.sidebar-nav { padding: 0 10px; }
+
+.nav-group-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  padding: 16px 10px 5px;
+  display: block;
+}
+
+.nav-link {
+  display: block;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  border-radius: 5px;
+  transition: all 0.12s;
+  line-height: 1.4;
+}
+.nav-link:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.9); }
+.nav-link.active { background: rgba(94,207,191,0.15); color: #5ecfbf; }
+
+/* ── MAIN CONTENT ── */
+.main {
+  flex: 1;
+  min-width: 0;
+  max-width: 760px;
+  padding: 56px 64px 100px;
+  background: var(--bg);
+}
+
+@media (max-width: 900px) {
+  .sidebar { display: none; }
+  .main { padding: 36px 24px 80px; max-width: 100%; }
+}
+
+/* ── HERO ── */
+.hero {
+  margin-bottom: 60px;
+  padding-bottom: 40px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  display: block;
+  margin-bottom: 16px;
+}
+
+.hero h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.15;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.hero-desc {
+  font-size: 17px;
+  color: var(--sub);
+  max-width: 560px;
+  line-height: 1.8;
+  margin-bottom: 28px;
+}
+
+.hero-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.pill.hi { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
+
+/* ── SECTION ── */
+.section {
+  margin-bottom: 72px;
+  scroll-margin-top: 32px;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-header-left { flex: 1; min-width: 0; }
+
+.section-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 5px;
+}
+
+.section-header h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* ── CLIP BUTTON ── */
+.clip-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+.clip-btn:hover { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
+.clip-btn.clipped { background: var(--teal-bg); border-color: var(--teal); color: var(--teal); }
+.clip-btn svg { width: 12px; height: 12px; }
+
+/* ── PROSE ── */
+.prose p {
+  font-size: 16px;
+  color: var(--text);
+  margin-bottom: 14px;
+  line-height: 1.8;
+}
+.prose p:last-child { margin-bottom: 0; }
+.prose p strong { color: var(--ink); font-weight: 600; }
+.prose ul { margin: 10px 0 14px 22px; }
+.prose li { font-size: 16px; color: var(--text); margin-bottom: 8px; line-height: 1.75; }
+.prose li strong { color: var(--ink); font-weight: 600; }
+
+/* ── CODE BLOCKS ── */
+.code-block {
+  background: #1e1e1e;
+  border-radius: 7px;
+  margin: 18px 0;
+  overflow: hidden;
+  border: 1px solid #333;
+}
+
+.code-head {
+  background: #2a2a2a;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #333;
+}
+
+.code-fname {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #888;
+  letter-spacing: 0.02em;
+}
+
+.copy-btn {
+  background: #333;
+  border: 1px solid #444;
+  border-radius: 4px;
+  color: #888;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 3px 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.12s;
+}
+.copy-btn:hover { background: #3a3a3a; color: #ccc; }
+.copy-btn.copied { background: #1a3020; color: #4caf50; border-color: #2a5030; }
+.copy-btn svg { width: 11px; height: 11px; }
+
+.code-block pre {
+  padding: 18px 20px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.7;
+  color: #d4d4d4;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 4;
+}
+
+/* ── CALLOUTS ── */
+.callout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 18px;
+  border-radius: 6px;
+  margin: 16px 0;
+  font-size: 15px;
+  line-height: 1.75;
+}
+.callout-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+.callout-text { color: var(--text); }
+.callout-text strong { color: var(--ink); font-weight: 600; }
+.callout.tip  { background: var(--green-bg); }
+.callout.note { background: var(--blue-bg); }
+.callout.warn { background: #fff8e4; border-left: 3px solid #d4940a; }
+.callout.you  { background: var(--amber-bg); }
+
+/* ── INFO CARDS ── */
+.card-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 16px 0;
+}
+@media (max-width: 580px) { .card-row { grid-template-columns: 1fr; } }
+
+.info-card {
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 16px 20px;
+}
+.info-card h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.info-card p {
+  font-size: 14px;
+  color: var(--sub);
+  line-height: 1.65;
+}
+
+/* ── TABLE ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+}
+.data-table th {
+  text-align: left;
+  padding: 9px 14px;
+  background: var(--page);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 2px solid var(--border);
+}
+.data-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  vertical-align: top;
+  line-height: 1.6;
+}
+.data-table tr:last-child td { border-bottom: none; }
+.data-table td:first-child { color: var(--ink); font-weight: 500; }
+.yes { color: var(--green); font-weight: 600; }
+.no  { color: var(--red); font-weight: 600; }
+
+/* ── INLINE CODE ── */
+code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: #f0f0ee;
+  color: var(--amber);
+  padding: 1px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+}
+
+/* ── FLOW DIAGRAM ── */
+.flow {
+  display: flex;
+  align-items: center;
+  margin: 20px 0;
+  padding: 18px 22px;
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-x: auto;
+  gap: 0;
+}
+.flow-step { display: flex; flex-direction: column; flex-shrink: 0; }
+.flow-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  text-align: center;
+}
+.flow-box.accent { border-color: var(--teal); color: var(--teal); background: var(--teal-bg); }
+.flow-arrow { color: var(--border); font-size: 20px; padding: 0 10px; flex-shrink: 0; margin-bottom: 16px; }
+.flow-label { font-size: 10px; color: var(--muted); text-align: center; margin-top: 4px; font-family: var(--mono); }
+
+/* ── STEP LIST ── */
+.step-list { margin: 16px 0; }
+.step-item {
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  gap: 0 14px;
+  margin-bottom: 18px;
+  position: relative;
+}
+.step-item::before {
+  content: '';
+  position: absolute;
+  left: 14px; top: 34px; bottom: -18px;
+  width: 2px;
+  background: var(--border);
+}
+.step-item:last-child::before { display: none; }
+.step-num {
+  width: 30px; height: 30px;
+  border-radius: 6px;
+  background: var(--teal-bg);
+  color: var(--teal);
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.step-body { padding-top: 4px; }
+.step-body h4 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 5px; }
+.step-body p  { font-size: 14px; color: var(--sub); line-height: 1.7; margin-bottom: 8px; }
+.step-body p:last-child { margin-bottom: 0; }
+
+/* ── CLIPPED PANEL ── */
+.clipped-panel {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: 320px;
+  background: var(--bg);
+  border-left: 1px solid var(--border);
+  transform: translateX(100%);
+  transition: transform 0.22s ease;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.06);
+}
+.clipped-panel.open { transform: translateX(0); }
+.clipped-head {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.clipped-head h3 { font-size: 14px; font-weight: 600; color: var(--ink); }
+.clipped-head-btns { display: flex; gap: 8px; }
+.panel-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--sub);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.panel-btn:hover { background: var(--teal-bg); color: var(--teal); border-color: var(--teal); }
+.panel-btn.danger:hover { background: #fef0f0; color: var(--red); border-color: var(--red); }
+
+.clipped-body { flex: 1; overflow-y: auto; padding: 14px; }
+.clipped-item {
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  position: relative;
+}
+.clipped-item-title { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 4px; padding-right: 24px; }
+.clipped-item-preview { font-size: 12px; color: var(--muted); line-height: 1.5; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.clipped-remove { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--muted); cursor: pointer; font-size: 15px; line-height: 1; padding: 2px; }
+.clipped-remove:hover { color: var(--red); }
+
+.clipped-footer { padding: 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+.clipped-footer button {
+  flex: 1;
+  padding: 9px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--page);
+  color: var(--sub);
+  transition: all 0.12s;
+}
+.clipped-footer button.primary {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.clipped-footer button.primary:hover { background: var(--teal); border-color: var(--teal); }
+.clipped-footer button:not(.primary):hover { background: var(--teal-bg); color: var(--teal); border-color: var(--teal); }
+
+.clipped-empty { padding: 40px 20px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+/* ── CLIP TOGGLE ── */
+.clip-toggle {
+  position: fixed;
+  top: 16px; right: 16px;
+  background: var(--ink);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  z-index: 400;
+  transition: background 0.12s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.clip-toggle:hover { background: var(--teal); }
+.clip-badge {
+  background: var(--teal);
+  color: white;
+  border-radius: 3px;
+  font-size: 10px;
+  padding: 1px 6px;
+  display: none;
+}
+.clip-badge.on { display: inline-block; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 24px; right: 24px;
+  background: var(--ink);
+  color: #5ecfbf;
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.18s;
+  transform: translateY(6px);
+  z-index: 1000;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div class="layout">
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <span class="sidebar-brand-label">Protocol Guide</span>
+    <h1>Model Context<br>Protocol</h1>
+  </div>
+  <div class="sidebar-nav">
+    <span class="nav-section-label">Foundations</span>
+    <a class="nav-link" href="#what">What Is MCP</a>
+    <a class="nav-link" href="#why">Why It Matters</a>
+    <a class="nav-link" href="#architecture">Architecture</a>
+    <a class="nav-link" href="#primitives">The Three Primitives</a>
+    <span class="nav-section-label">Build</span>
+    <a class="nav-link" href="#install">Installation</a>
+    <a class="nav-link" href="#first-server">First Server</a>
+    <a class="nav-link" href="#tools">Defining Tools</a>
+    <a class="nav-link" href="#resources">Resources</a>
+    <a class="nav-link" href="#prompts">Prompts</a>
+    <span class="nav-section-label">Connect</span>
+    <a class="nav-link" href="#transport">Transports</a>
+    <a class="nav-link" href="#claude-desktop">Claude Desktop</a>
+    <a class="nav-link" href="#remote">Remote Deployment</a>
+    <span class="nav-section-label">Production</span>
+    <a class="nav-link" href="#auth">Auth &amp; Security</a>
+    <a class="nav-link" href="#validation">Validation</a>
+    <a class="nav-link" href="#errors">Error Handling</a>
+    <a class="nav-link" href="#rate-limits">Rate Limiting</a>
+    <span class="nav-section-label">Patterns</span>
+    <a class="nav-link" href="#rest-wrapper">REST API Wrapper</a>
+    <a class="nav-link" href="#db-query">Database Query</a>
+    <a class="nav-link" href="#multi-server">Multi-Server</a>
+    <span class="nav-section-label">Reference</span>
+    <a class="nav-link" href="#vs-rest">MCP vs REST</a>
+    <a class="nav-link" href="#checklist">Launch Checklist</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-eyebrow">Soup to Nuts — 2026</span>
+  <h2>Model Context<br><em>Protocol</em></h2>
+  <p class="hero-desc">Everything you need to build, connect, secure, and deploy MCP servers — from your first tool definition to a production-grade deployment with authentication, rate limiting, and real-world patterns.</p>
+  <div class="hero-pills">
+    <span class="pill active">MCP Only</span>
+    <span class="pill">Python</span>
+    <span class="pill">FastMCP</span>
+    <span class="pill">Claude Desktop</span>
+    <span class="pill">Production Ready</span>
+  </div>
+</div>
+
+<!-- ══════ WHAT IS MCP ══════ -->
+<div class="section" id="what">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Foundations — 01</span>
+      <h2>What Is MCP</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('what', 'What Is MCP')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose">
+    <p><strong>MCP (Model Context Protocol)</strong> is an open standard released by Anthropic in November 2024 that defines how AI models connect to external tools, data sources, and services. Before MCP, every integration between an AI and an external system required custom glue code on both sides. MCP eliminates that by providing a universal protocol both sides speak natively.</p>
+    <p>Think of it as <strong>USB-C for AI</strong>. Before USB-C, every device needed a proprietary cable. MCP is the universal connector — build your server once, and any MCP-compatible client (Claude, Cursor, your custom agent) connects without modification.</p>
+  </div>
+  <div class="flow">
+    <div class="flow-step"><div class="flow-box accent">AI Agent</div><div class="flow-label">MCP Client</div></div>
+    <div class="flow-arrow">↔</div>
+    <div class="flow-step"><div class="flow-box accent">MCP Protocol</div><div class="flow-label">JSON-RPC / SSE</div></div>
+    <div class="flow-arrow">↔</div>
+    <div class="flow-step"><div class="flow-box accent">MCP Server</div><div class="flow-label">Your Integration</div></div>
+    <div class="flow-arrow">↔</div>
+    <div class="flow-step"><div class="flow-box">Your Data / Tools</div><div class="flow-label">DB, API, Files…</div></div>
+  </div>
+</div>
+
+<!-- ══════ WHY IT MATTERS ══════ -->
+<div class="section" id="why">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Foundations — 02</span>
+      <h2>Why It Matters</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('why', 'Why It Matters')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="card-row">
+    <div class="info-card"><h4>🔁 Build Once, Connect Many</h4><p>Write your MCP server once. Claude Desktop, Claude API, Cursor, and any future MCP client can connect without you changing a line.</p></div>
+    <div class="info-card"><h4>🔍 Auto-Discovery</h4><p>Clients discover your tools, resources, and prompts at connection time via a handshake. No hardcoded tool lists on the agent side.</p></div>
+    <div class="info-card"><h4>🛡️ Controlled Execution</h4><p>The AI decides what to call; your server decides whether to execute it. You maintain full control over side effects and sensitive operations.</p></div>
+    <div class="info-card"><h4>📦 Separation of Concerns</h4><p>Tool logic lives in your server, not scattered across agent scripts. One place to update, one place to test, one place to secure.</p></div>
+  </div>
+</div>
+
+<!-- ══════ ARCHITECTURE ══════ -->
+<div class="section" id="architecture">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Foundations — 03</span>
+      <h2>Architecture &amp; Handshake</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('architecture', 'Architecture & Handshake')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose">
+    <p>When a client first connects to your MCP server it performs a capability discovery handshake. The client learns everything about your server before making a single tool call.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">mcp-handshake.txt</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>1. CLIENT  →  SERVER   initialize { protocolVersion, clientInfo }
+2. SERVER  →  CLIENT   capabilities { tools[], resources[], prompts[] }
+3. CLIENT  →  SERVER   initialized  (acknowledgment)
+
+   ↓ Connection is ready — client knows all available tools
+
+4. CLIENT  →  SERVER   tools/call { name: "get_portfolio", arguments: { client_id: "C001" } }
+5. SERVER  →  CLIENT   result     { content: [{ type: "text", text: "..." }] }
+
+   ↓ Client processes result, continues agent loop</pre>
+  </div>
+  <div class="callout note"><div class="callout-icon">💡</div><div class="callout-text">Steps 4–5 repeat as many times as needed. The connection stays open for the entire session. Your server handles each tool call independently — no shared state required between calls.</div></div>
+</div>
+
+<!-- ══════ PRIMITIVES ══════ -->
+<div class="section" id="primitives">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Foundations — 04</span>
+      <h2>The Three Primitives</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('primitives', 'The Three Primitives')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="card-row">
+    <div class="info-card"><h4>🛠 Tools</h4><p>Callable functions the agent can invoke with arguments. The agent decides when and what to call based on your natural language description. <strong>This is the workhorse.</strong></p></div>
+    <div class="info-card"><h4>📄 Resources</h4><p>Static or dynamic data the agent can read, like files or database schemas. Exposed at a URI like <code>schema://portfolio</code>. Good for reference data.</p></div>
+    <div class="info-card"><h4>💬 Prompts</h4><p>Reusable prompt templates stored on your server. The client loads them by name. Useful for standardizing how the AI frames requests in your domain.</p></div>
+  </div>
+  <div class="callout you"><div class="callout-icon">⚠️</div><div class="callout-text"><strong>Tool descriptions are the most critical thing you write.</strong> The AI picks which tool to use based solely on your description. Vague descriptions cause wrong tool calls. Always say what it does, when to use it, when NOT to use it, and what it returns.</div></div>
+</div>
+
+<!-- ══════ INSTALL ══════ -->
+<div class="section" id="install">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Build — 01</span>
+      <h2>Installation</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('install', 'Installation')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose">
+    <p>You need Python 3.10+ and pip. Before installing anything, create a virtual environment — this keeps MCP's dependencies isolated from your other Python projects and prevents version conflicts.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">1 — create &amp; activate a virtual environment</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Create a virtual environment in a folder called .venv
+python3 -m venv .venv
+
+# Activate it (macOS / Linux)
+source .venv/bin/activate
+
+# Activate it (Windows)
+.venv\Scripts\activate
+
+# Your prompt will change to show (.venv) — you are now inside it
+# Everything you pip install goes here, not into your system Python</pre>
+  </div>
+  <div class="callout tip">
+    <div class="callout-icon">✅</div>
+    <div class="callout-text">Run <code>source .venv/bin/activate</code> every time you open a new terminal for this project. To leave the environment, type <code>deactivate</code>. To check you are in the right place, run <code>which python</code> — it should point inside your project folder.</div>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">2 — install the MCP SDK</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Install the MCP SDK with CLI tools included
+pip install mcp[cli]
+
+# Verify installation
+mcp --version
+
+# Save your installed packages so others can reproduce the environment
+pip freeze > requirements.txt
+
+# Or write requirements.txt by hand (preferred — only direct dependencies)
+# mcp[cli]>=1.0.0
+# httpx>=0.27.0      # for REST API wrappers
+# python-dotenv>=1.0 # for loading .env files
+
+# Anyone cloning your project can recreate the env with:
+# python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt</pre>
+  </div>
+  <div class="prose">
+    <p>Recommended project layout:</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">project structure</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>my-mcp-server/
+├── .venv/             ← virtual environment (never commit — add to .gitignore)
+├── server.py          ← FastMCP entry point, registers all tools
+├── tools/
+│   ├── __init__.py
+│   ├── portfolio.py   ← tool implementations grouped by domain
+│   └── market.py
+├── lib/
+│   └── db.py          ← shared database/API helpers
+├── .env               ← API keys and secrets (never commit)
+├── .gitignore         ← should contain: .venv/  and  .env
+├── requirements.txt
+├── Dockerfile         ← for remote deployment
+└── README.md</pre>
+  </div>
+  <div class="callout tip">
+    <div class="callout-icon">✅</div>
+    <div class="callout-text">Start with everything in one <code>server.py</code>. Split into modules only when the file gets unwieldy. Premature structure adds friction before you know what you're building.</div>
+  </div>
+</div>
+
+<!-- ══════ FIRST SERVER ══════ -->
+<div class="section" id="first-server">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Build — 02</span>
+      <h2>Your First Server</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('first-server', 'Your First Server')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose"><p>This is a complete, runnable MCP server using FastMCP. Replace the stub data with real API calls to your platform.</p></div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">server.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>from mcp.server.fastmcp import FastMCP
+from typing import Optional
+
+mcp = FastMCP(name="MyServer", version="1.0.0")
+
+@mcp.tool()
+def get_client_portfolio(client_id: str, as_of_date: Optional[str] = None) -> dict:
+    """Retrieve portfolio holdings for a client.
+    Call when the user asks about positions, holdings, or allocations.
+    Returns securities with quantities and current market values.
+    Do NOT use for trade history — use get_trade_history instead."""
+    # Replace with your real data source
+    return {
+        "client_id": client_id,
+        "as_of": as_of_date or "2026-04-27",
+        "holdings": [
+            {"symbol": "VWINX", "shares": 1200, "market_value": 28440.00},
+            {"symbol": "IAU",   "shares": 500,  "market_value": 10125.00},
+        ],
+        "total_value": 38565.00
+    }
+
+@mcp.tool()
+def get_trade_history(client_id: str, start_date: str, end_date: str) -> dict:
+    """Get trade history for a client in a date range.
+    Use when asked about transactions, buys, sells, or trade activity.
+    Dates must be in YYYY-MM-DD format."""
+    return {"client_id": client_id, "trades": [
+        {"date": "2026-01-15", "symbol": "VWINX", "side": "BUY", "qty": 200, "price": 23.12},
+    ]}
+
+@mcp.resource("schema://portfolio")
+def portfolio_schema() -> str:
+    """Database schema — lets the agent understand your data model."""
+    return "client_id | symbol | shares | cost_basis | market_value | as_of_date"
+
+if __name__ == "__main__":
+    mcp.run()  # defaults to stdio transport</pre>
+  </div>
+  <div class="callout tip"><div class="callout-icon">✅</div><div class="callout-text">Test immediately with <code>mcp dev server.py</code> — opens an inspector UI at localhost:5173 where you can call each tool manually before connecting a live agent.</div></div>
+</div>
+
+<!-- ══════ TOOLS ══════ -->
+<div class="section" id="tools">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Build — 03</span>
+      <h2>Defining Tools</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('tools', 'Defining Tools')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose">
+    <p>Every <code>@mcp.tool()</code> decorated function becomes a callable tool. FastMCP automatically derives the JSON schema from Python type hints. The docstring is your tool description — write it for the AI, not for humans.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">tool-anatomy.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>@mcp.tool()
+def search_clients(
+    query: str,               # required — no default
+    limit: int = 10,          # optional — has default
+    include_inactive: bool = False
+) -> dict:
+    """Search for clients by name, ID, or advisor.
+
+    Use when the user mentions a client name without knowing the ID,
+    or asks to find clients matching some criteria.
+
+    Do NOT use when you already have the client_id — use
+    get_client_portfolio directly instead.
+
+    Returns a list of matching clients with basic info."""
+    results = db.search_clients(query, limit=limit,
+                                include_inactive=include_inactive)
+    return {"count": len(results), "results": results}
+
+
+# What the MCP client sees (auto-derived from above):
+# {
+#   "name": "search_clients",
+#   "description": "Search for clients by name, ID, or advisor...",
+#   "inputSchema": {
+#     "type": "object",
+#     "properties": {
+#       "query": {"type": "string"},
+#       "limit": {"type": "integer", "default": 10},
+#       "include_inactive": {"type": "boolean", "default": false}
+#     },
+#     "required": ["query"]
+#   }
+# }</pre>
+  </div>
+</div>
+
+<!-- ══════ RESOURCES ══════ -->
+<div class="section" id="resources">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Build — 04</span>
+      <h2>Defining Resources</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('resources', 'Defining Resources')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose"><p>Resources are readable data exposed at a URI. The agent can list all resources and read any of them. Use them for schemas, docs, config, and reference material that helps the agent understand your data model.</p></div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">resources.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Static resource — returns the same content every time
+@mcp.resource("schema://portfolio")
+def portfolio_schema() -> str:
+    """Database schema for the portfolio holdings table."""
+    return """
+    client_id    VARCHAR(20)    -- unique client identifier
+    symbol       VARCHAR(10)    -- security ticker
+    shares       DECIMAL(18,4)  -- quantity held
+    cost_basis   DECIMAL(18,2)  -- original purchase cost
+    market_value DECIMAL(18,2)  -- current value
+    as_of_date   DATE           -- valuation date
+    """
+
+# Dynamic resource — generates content on demand
+@mcp.resource("data://risk-summary/{client_id}")
+def risk_summary(client_id: str) -> str:
+    """Current risk metrics for a specific client."""
+    metrics = compute_risk_metrics(client_id)
+    return f"Sharpe: {metrics['sharpe']}, Beta: {metrics['beta']}, VaR: {metrics['var']}"
+
+# Document resource — returns file content
+@mcp.resource("docs://compliance-rules")
+def compliance_rules() -> str:
+    """Compliance rules the agent must follow when making recommendations."""
+    return open("docs/compliance.md").read()</pre>
+  </div>
+</div>
+
+<!-- ══════ PROMPTS ══════ -->
+<div class="section" id="prompts">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Build — 05</span>
+      <h2>Defining Prompts</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('prompts', 'Defining Prompts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose"><p>Prompts are reusable message templates. The client lists them, picks one by name, and injects the result into the conversation. Use them to standardize how the AI approaches common tasks in your domain.</p></div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">prompts.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>from mcp.types import GetPromptResult, PromptMessage, TextContent
+
+@mcp.prompt()
+def quarterly_review(client_id: str, quarter: str = "Q1 2026") -> GetPromptResult:
+    """Standard template for quarterly client portfolio reviews."""
+    return GetPromptResult(
+        description="Quarterly portfolio review template",
+        messages=[PromptMessage(
+            role="user",
+            content=TextContent(type="text", text=f"""
+You are reviewing the portfolio for client {client_id} for {quarter}.
+
+Please:
+1. Retrieve current holdings and performance vs. benchmark
+2. Identify the top 3 contributors and detractors
+3. Note any positions exceeding 20% concentration
+4. Flag any compliance issues
+5. Write a 2-paragraph summary appropriate for the client
+
+Be precise. Cite the data source for every figure.
+"""))]
+    )</pre>
+  </div>
+</div>
+
+<!-- ══════ TRANSPORT ══════ -->
+<div class="section" id="transport">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Connect — 01</span>
+      <h2>Transport Modes</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('transport', 'Transport Modes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="card-row">
+    <div class="info-card"><h4>📡 stdio (Local)</h4><p>The client launches your server as a subprocess. Communication over stdin/stdout. Zero networking. Perfect for development and Claude Desktop.</p></div>
+    <div class="info-card"><h4>🌐 HTTP + SSE (Remote)</h4><p>Server runs anywhere — Fly.io, AWS, Railway. Clients connect over HTTP; responses stream via Server-Sent Events. Required for multi-user deployments.</p></div>
+  </div>
+  <div class="prose">
+    <p>Both transports use exactly the same server code. The only difference is the <code>mcp.run()</code> call at the bottom of your file. This means you develop locally with stdio and deploy to production with SSE without changing a single tool definition.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">transport-options.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>if __name__ == "__main__":
+    import sys
+
+    if "--remote" in sys.argv:
+        # HTTP + SSE transport — for any networked/cloud deployment
+        # Clients connect to https://yourserver.com/sse
+        mcp.run(transport="sse", host="0.0.0.0", port=8080)
+    else:
+        # stdio transport — Claude Desktop launches this as a subprocess
+        # No networking, fastest for local development
+        mcp.run()</pre>
+  </div>
+  <div class="data-table" style="margin-top:16px;">
+    <table class="data-table">
+      <thead><tr><th>Feature</th><th>stdio</th><th>HTTP + SSE</th></tr></thead>
+      <tbody>
+        <tr><td>Networking required</td><td class="yes">No</td><td>Yes</td></tr>
+        <tr><td>Works with Claude Desktop</td><td class="yes">Yes (native)</td><td>Yes (via URL config)</td></tr>
+        <tr><td>Multi-user</td><td class="no">No — one client only</td><td class="yes">Yes</td></tr>
+        <tr><td>Auth required</td><td>No — local only</td><td class="yes">Yes — always add auth</td></tr>
+        <tr><td>Best for</td><td>Development, personal use</td><td>Production, teams</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════ CLAUDE DESKTOP ══════ -->
+<div class="section" id="claude-desktop">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Connect — 02</span>
+      <h2>Claude Desktop Setup</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('claude-desktop', 'Claude Desktop Setup')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="step-list">
+    <div class="step-item">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4>Install Claude Desktop</h4>
+        <p>Download from <strong>claude.ai/download</strong>. This is the desktop app — separate from the web interface — with native MCP support built in.</p>
+      </div>
+    </div>
+    <div class="step-item">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4>Edit the config file</h4>
+        <p>Open or create this file. Use the <strong>full absolute path</strong> to your server — relative paths fail silently.</p>
+      </div>
+    </div>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">~/Library/Application Support/Claude/claude_desktop_config.json</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>{
+  "mcpServers": {
+    "my-server": {
+      "command": "python",
+      "args": ["/absolute/path/to/server.py"]
+    }
+  }
+}</pre>
+  </div>
+  <div class="step-list">
+    <div class="step-item">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4>Restart Claude Desktop and verify</h4>
+        <p>Quit and reopen. A 🔨 hammer icon appears near the chat input. Click it — your tools and resources are listed. Test with a natural language question that should trigger your tool.</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout tip"><div class="callout-icon">🎉</div><div class="callout-text">Claude will now call your local Python functions transparently. Swap in any MCP-compatible client and your server works unchanged — that's the protocol's entire value proposition.</div></div>
+</div>
+
+<!-- ══════ REMOTE ══════ -->
+<div class="section" id="remote">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Connect — 03</span>
+      <h2>Remote Deployment</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('remote', 'Remote Deployment')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose">
+    <p>Remote deployment switches the transport from <code>stdio</code> (subprocess) to <code>HTTP + SSE</code>, making your server accessible over the network to any client. This is required for multi-user deployments and for sharing a server across machines.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">server.py — transport switch</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>if __name__ == "__main__":
+    import sys
+    if "--remote" in sys.argv:
+        # HTTP + SSE — for any networked deployment
+        mcp.run(transport="sse", host="0.0.0.0", port=8080)
+    else:
+        # stdio — for Claude Desktop local use (default)
+        mcp.run()</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Dockerfile</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 8080
+CMD ["python", "server.py", "--remote"]</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">deploy to Fly.io</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># One-time setup
+fly launch              # generates fly.toml, detects Dockerfile
+
+# Set secrets (never commit keys to code)
+fly secrets set API_KEYS="key1,key2,key3"
+fly secrets set DB_URL="postgresql://..."
+
+# Deploy
+fly deploy
+
+# Your server is now live at:
+# https://your-app-name.fly.dev/sse</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">claude_desktop_config.json — remote</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>{
+  "mcpServers": {
+    "my-server": {
+      "url": "https://your-app-name.fly.dev/sse",
+      "headers": {
+        "Authorization": "Bearer YOUR_API_KEY"
+      }
+    }
+  }
+}</pre>
+  </div>
+  <div class="callout note">
+    <div class="callout-icon">💡</div>
+    <div class="callout-text">Fly.io free tier handles a basic MCP server for $3–5/month. For higher availability, set <code>min_machines_running = 1</code> in fly.toml so your server never cold-starts mid-conversation.</div>
+  </div>
+</div>
+
+<div class="section" id="auth">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Production — 01</span>
+      <h2>Authentication &amp; Security</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('auth', 'Authentication & Security')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">auth-middleware.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>from mcp.server.fastmcp import FastMCP
+from fastapi import Request, HTTPException
+import os, hashlib
+
+mcp = FastMCP("SecureServer")
+
+# Load valid API keys from environment (comma-separated)
+VALID_KEYS = set(
+    k.strip() for k in os.environ.get("MCP_API_KEYS", "").split(",") if k.strip()
+)
+
+@mcp.app.middleware("http")
+async def auth_middleware(request: Request, call_next):
+    # Skip auth for health check
+    if request.url.path == "/health":
+        return await call_next(request)
+
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Missing Bearer token")
+
+    token = auth[7:]
+    # Use constant-time comparison to prevent timing attacks
+    if not any(hashlib.compare_digest(token, k) for k in VALID_KEYS):
+        raise HTTPException(status_code=403, detail="Invalid API key")
+
+    return await call_next(request)
+
+# All @mcp.tool() functions are now protected automatically</pre>
+  </div>
+  <div class="callout warn"><div class="callout-icon">⚠️</div><div class="callout-text">Store API keys in environment variables, never in code. Use <code>fly secrets set MCP_API_KEYS=key1,key2</code> on Fly.io or equivalent on other platforms.</div></div>
+</div>
+
+<!-- ══════ VALIDATION ══════ -->
+<div class="section" id="validation">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Production — 02</span>
+      <h2>Input Validation</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('validation', 'Input Validation')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose"><p>Always validate inputs before touching your real data sources. The LLM occasionally passes malformed arguments. Return clear error messages so the model can self-correct rather than silently failing.</p></div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">validation.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>from mcp.types import McpError
+from datetime import datetime
+import re
+
+def validate_client_id(client_id: str) -> None:
+    if not re.match(r'^C\d{3,6}$', client_id):
+        raise McpError(
+            f"Invalid client_id: {client_id!r}. "
+            "Expected format: C followed by 3-6 digits (e.g. C001, C12345)"
+        )
+
+def validate_date(date_str: str, field_name: str = "date") -> None:
+    try:
+        datetime.strptime(date_str, "%Y-%m-%d")
+    except ValueError:
+        raise McpError(
+            f"Invalid {field_name}: {date_str!r}. "
+            "Expected format: YYYY-MM-DD (e.g. 2026-01-31)"
+        )
+
+def validate_date_range(start: str, end: str) -> None:
+    validate_date(start, "start_date")
+    validate_date(end, "end_date")
+    if start > end:
+        raise McpError(f"start_date ({start}) must be before end_date ({end})")
+
+@mcp.tool()
+def get_trade_history(client_id: str, start_date: str, end_date: str) -> dict:
+    """Get trade history for a client in a date range."""
+    validate_client_id(client_id)
+    validate_date_range(start_date, end_date)
+    return db.get_trades(client_id, start_date, end_date)  # safe to proceed</pre>
+  </div>
+</div>
+
+<!-- ══════ ERRORS ══════ -->
+<div class="section" id="errors">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Production — 03</span>
+      <h2>Error Handling</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('errors', 'Error Handling')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">error-handling.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>import logging, time
+from mcp.types import McpError
+from functools import wraps
+
+def safe_tool(fn):
+    """Decorator: adds timeout, logging, and clean error messages to any tool."""
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        start = time.time()
+        try:
+            result = fn(*args, **kwargs)
+            elapsed = time.time() - start
+            logging.info(f"TOOL OK  {fn.__name__} ({elapsed:.2f}s)")
+            return result
+        except McpError:
+            raise  # pass validation errors through unchanged
+        except TimeoutError:
+            raise McpError("Tool timed out. Please try again.")
+        except PermissionError:
+            raise McpError("Access denied to the requested resource.")
+        except Exception as e:
+            logging.exception(f"TOOL ERR {fn.__name__}: {e}")
+            # Never expose internal details to the LLM
+            raise McpError("Tool temporarily unavailable. Please try again later.")
+    return wrapper
+
+# Usage
+@mcp.tool()
+@safe_tool
+def get_client_portfolio(client_id: str) -> dict:
+    """Retrieve portfolio holdings for a client."""
+    validate_client_id(client_id)
+    return db.get_portfolio(client_id)</pre>
+  </div>
+  <div class="callout note"><div class="callout-icon">📋</div><div class="callout-text">The key rule: return <strong>user-friendly error messages</strong> (so the model can explain the problem), but <strong>never expose</strong> stack traces, SQL queries, or internal system details. Log those server-side instead.</div></div>
+</div>
+
+<!-- ══════ RATE LIMITS ══════ -->
+<div class="section" id="rate-limits">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Production — 04</span>
+      <h2>Rate Limiting</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('rate-limits', 'Rate Limiting')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">rate-limiter.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>from collections import defaultdict
+import time
+
+class TokenBucket:
+    """Simple in-memory rate limiter (use Redis for multi-instance deployments)."""
+    def __init__(self, calls_per_minute: int = 60):
+        self.cpm   = calls_per_minute
+        self.calls = defaultdict(list)
+
+    def allow(self, key: str) -> bool:
+        now    = time.time()
+        window = [t for t in self.calls[key] if t > now - 60]
+        if len(window) >= self.cpm:
+            return False
+        window.append(now)
+        self.calls[key] = window
+        return True
+
+    def remaining(self, key: str) -> int:
+        now = time.time()
+        used = len([t for t in self.calls[key] if t > now - 60])
+        return self.cpm - used
+
+limiter = TokenBucket(calls_per_minute=30)
+
+@mcp.tool()
+def get_client_portfolio(client_id: str) -> dict:
+    """Retrieve portfolio holdings for a client."""
+    if not limiter.allow(client_id):
+        remaining_secs = 60
+        raise McpError(
+            f"Rate limit exceeded for client {client_id}. "
+            f"Try again in {remaining_secs} seconds."
+        )
+    return db.get_portfolio(client_id)</pre>
+  </div>
+</div>
+
+<!-- ══════ REST WRAPPER ══════ -->
+<div class="section" id="rest-wrapper">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Patterns — 01</span>
+      <h2>REST API Wrapper</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('rest-wrapper', 'REST API Wrapper Pattern')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose"><p>The most common real-world pattern. Your existing REST API stays untouched. You build a thin MCP layer on top that AI agents can discover and use. Takes 2–4 hours for a well-documented API.</p></div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">rest-wrapper.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>import httpx, os
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("MyAPIMCP")
+
+# Central HTTP client — reuse across all tools
+BASE_URL = os.environ["API_BASE_URL"]
+API_KEY  = os.environ["API_KEY"]
+
+def api_get(path: str, params: dict = {}) -> dict:
+    """Thin wrapper around your existing REST API."""
+    r = httpx.get(
+        f"{BASE_URL}{path}",
+        params=params,
+        headers={"Authorization": f"Bearer {API_KEY}"},
+        timeout=15.0
+    )
+    r.raise_for_status()
+    return r.json()
+
+# Each tool maps to one or more existing API endpoints
+@mcp.tool()
+def get_portfolio(account_id: str) -> dict:
+    """Get current portfolio holdings for an account."""
+    return api_get(f"/accounts/{account_id}/holdings")
+
+@mcp.tool()
+def get_performance(account_id: str, period: str = "YTD") -> dict:
+    """Get performance metrics. period: YTD, QTD, 1Y, 3Y, 5Y, ITD."""
+    return api_get(f"/accounts/{account_id}/performance", {"period": period})
+
+@mcp.tool()
+def get_transactions(account_id: str, start_date: str, end_date: str) -> dict:
+    """Get transaction history for an account in a date range (YYYY-MM-DD)."""
+    return api_get(f"/accounts/{account_id}/transactions",
+                   {"from": start_date, "to": end_date})</pre>
+  </div>
+</div>
+
+<!-- ══════ DB QUERY ══════ -->
+<div class="section" id="db-query">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Patterns — 02</span>
+      <h2>Safe Database Query</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('db-query', 'Safe Database Query Pattern')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose"><p>Let the AI query your database using natural language. The agent writes the SQL; your tool enforces it is read-only before executing. Enables conversational BI without a separate BI tool.</p></div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">db-query-tool.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>import sqlite3
+from mcp.types import McpError
+
+BLOCKED_KEYWORDS = {"INSERT", "UPDATE", "DELETE", "DROP", "CREATE",
+                    "ALTER", "TRUNCATE", "GRANT", "REVOKE"}
+
+def is_safe_query(sql: str) -> bool:
+    upper = sql.strip().upper()
+    if not upper.startswith("SELECT"):
+        return False
+    return not any(kw in upper for kw in BLOCKED_KEYWORDS)
+
+@mcp.tool()
+def query_database(sql: str) -> dict:
+    """Execute a read-only SQL SELECT against the data warehouse.
+
+    Use for any question requiring aggregation, filtering, or comparison
+    across multiple accounts or time periods.
+
+    Example queries:
+    - SELECT * FROM holdings WHERE market_value > 1000000
+    - SELECT risk_profile, AVG(aum) as avg_aum FROM clients GROUP BY risk_profile
+
+    Only SELECT statements are permitted. Never use for writes."""
+    if not is_safe_query(sql):
+        raise McpError(
+            "Only SELECT statements are permitted. "
+            f"Blocked keyword found in: {sql[:100]}"
+        )
+    conn = sqlite3.connect("warehouse.db")
+    conn.row_factory = sqlite3.Row
+    try:
+        cursor = conn.execute(sql)
+        rows = [dict(r) for r in cursor.fetchmany(500)]  # cap at 500 rows
+        return {"row_count": len(rows), "rows": rows,
+                "truncated": len(rows) == 500}
+    finally:
+        conn.close()</pre>
+  </div>
+</div>
+
+<!-- ══════ MULTI-SERVER ══════ -->
+<div class="section" id="multi-server">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Patterns — 03</span>
+      <h2>Multi-Server Configuration</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('multi-server', 'Multi-Server Configuration')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose"><p>Claude Desktop can connect to multiple MCP servers at once. Tools from all servers appear in the same conversation, and Claude picks the right one based on the tool descriptions.</p></div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">multi-server config</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>{
+  "mcpServers": {
+    "portfolio": {
+      "command": "python",
+      "args": ["/path/to/portfolio-server.py"]
+    },
+    "market-data": {
+      "url": "https://market-data.fly.dev/sse",
+      "headers": { "Authorization": "Bearer key_abc" }
+    },
+    "crm": {
+      "url": "https://crm-server.fly.dev/sse",
+      "headers": { "Authorization": "Bearer key_xyz" }
+    }
+  }
+}
+
+// Claude can now answer:
+// "What's the current allocation for Acme Fund and how does
+//  it compare to the sector's YTD performance?"
+// Using tools from both portfolio and market-data servers
+// in a single response.</pre>
+  </div>
+  <div class="callout note"><div class="callout-icon">💡</div><div class="callout-text">When tools from multiple servers could satisfy a request, the AI uses the descriptions to decide. Make sure descriptions are specific enough to distinguish tools with similar names across servers.</div></div>
+</div>
+
+<!-- YOUR SERVER SECTIONS -->
+
+<div class="section" id="your-server">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Your Price Server — 01</span>
+      <h2>priceserver.py Walkthrough</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('your-server','priceserver.py Walkthrough')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>Clip</button>
+  </div>
+  <div class="prose">
+    <p>Your <code>priceserver.py</code> is a FastAPI REST server that resolves company names to tickers and returns full market data. It already works — you confirmed this with curl. Here is what each part does so you can extend it confidently.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">priceserver.py — structure overview</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>priceserver.py has 5 sections:
+
+1. SERVER SETUP       — FastAPI app + logging
+2. MOCK DATABASE      — MARKET_DATA dict (AAPL, MSFT, GOOGL) + alias map
+3. SCHEMAS            — Pydantic models for request/response validation
+4. RESOLUTION ENGINE  — fuzzy match: "Apple" → "AAPL"
+5. API ENDPOINT       — POST /api/get_price — the single callable route</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">The resolution engine — how "Apple" becomes "AAPL"</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>def resolve_symbol(query):
+    query_upper = query.upper().strip()
+
+    # Step 1: exact ticker match  →  "AAPL" hits immediately
+    if query_upper in MARKET_DATA:
+        return query_upper, "High (Exact Ticker Match)"
+
+    # Step 2: alias lookup  →  "APPLE" / "MAC" / "GMAIL" etc.
+    if query_upper in COMPANY_TO_TICKER:
+        return COMPANY_TO_TICKER[query_upper], "High (Exact Alias Match)"
+
+    # Step 3: fuzzy match  →  "Aple" still resolves to AAPL
+    close_matches = difflib.get_close_matches(query_upper, known_companies, cutoff=0.6)
+    if close_matches:
+        return COMPANY_TO_TICKER[close_matches[0]], "Medium (Fuzzy Match)"
+
+    return None, "Failed"</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">Adding a new ticker — extend MARKET_DATA and COMPANY_TO_TICKER</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>MARKET_DATA["NVDA"] = {
+    "company": "NVIDIA Corporation", "price": 875.40, "currency": "USD",
+    "change": 12.30, "change_percent": 1.43,
+    "open": 863.10, "high": 880.00, "low": 860.50,
+    "volume": 41000000, "market_cap": "2.1T",
+    "pe_ratio": 68.2, "dividend_yield": 0.03,
+    "52_week_high": 974.00, "52_week_low": 460.30
+}
+
+COMPANY_TO_TICKER["NVIDIA"] = "NVDA"
+COMPANY_TO_TICKER["NVIDIA CORP"] = "NVDA"
+COMPANY_TO_TICKER["CHIPS"] = "NVDA"   # informal alias — fuzzy matching handles typos</pre>
+  </div>
+  <div class="callout note">
+    <div class="callout-icon">💡</div>
+    <div class="callout-text">To connect real live prices, replace the <code>MARKET_DATA</code> dict with a call to <strong>yfinance</strong> (<code>pip install yfinance</code>) or Alpha Vantage. The rest of the server stays identical — only the data source changes.</div>
+  </div>
+</div>
+
+<div class="section" id="local-test">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Your Price Server — 02</span>
+      <h2>Local Testing</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('local-test','Local Testing')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>Clip</button>
+  </div>
+  <div class="prose">
+    <p>You already have this working. These are the exact commands to run and test your server, including the curl calls you used to confirm it.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">1 — start the server</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>cd /path/to/your/project
+source venv/bin/activate
+python3 priceserver.py
+
+# You should see:
+# INFO:     Started server process [XXXXX]
+# INFO:     Application startup complete.
+# INFO:     Uvicorn running on http://0.0.0.0:8000</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">2 — test with curl (exactly what you ran)</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Query by company name
+curl -X POST "http://localhost:8000/api/get_price" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Apple", "detailed": true}'
+
+# Expected response (abbreviated):
+# {"resolved_ticker":"AAPL","company_name":"Apple Inc.",
+#  "current_price":150.25,"currency":"USD","change":1.2,
+#  "match_confidence":"High (Exact Alias Match)"}
+
+# Query by ticker directly
+curl -X POST "http://localhost:8000/api/get_price" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "MSFT", "detailed": true}'
+
+# Test fuzzy matching
+curl -X POST "http://localhost:8000/api/get_price" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Microsft", "detailed": true}'
+# Still resolves to MSFT via fuzzy match</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">3 — interactive docs (FastAPI gives you this free)</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Open in your browser — no curl needed
+open http://localhost:8000/docs
+
+# This shows the full Swagger UI where you can test the endpoint visually.
+# FastAPI generates it automatically from your Pydantic schemas.
+# Great for demoing to clients or showing in a LinkedIn screenshot.</pre>
+  </div>
+  <div class="callout tip">
+    <div class="callout-icon">✅</div>
+    <div class="callout-text">The <code>/docs</code> Swagger UI is the fastest way to demo your server to anyone. Screenshot it for LinkedIn — it immediately signals professional API design to technical readers.</div>
+  </div>
+</div>
+
+<div class="section" id="ngrok">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Your Price Server — 03</span>
+      <h2>Expose Locally with ngrok</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('ngrok','Expose with ngrok')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>Clip</button>
+  </div>
+  <div class="prose">
+    <p>ngrok creates a public HTTPS URL that tunnels to your localhost. This lets anyone — or any AI agent — reach your server while it runs on your Mac. You hit the auth error because ngrok requires a free account. Here is how to fix it.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">1 — create a free ngrok account and get your authtoken</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Step 1: sign up (free) at https://dashboard.ngrok.com/signup
+# Step 2: copy your authtoken from https://dashboard.ngrok.com/get-started/your-authtoken
+# Step 3: configure ngrok with your token (one-time setup)
+
+ngrok config add-authtoken YOUR_TOKEN_HERE
+
+# You will see:
+# Authtoken saved to configuration file: /Users/you/Library/Application Support/ngrok/ngrok.yml</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">2 — start your server, then open the tunnel</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Terminal 1 — keep your server running
+source venv/bin/activate
+python3 priceserver.py
+
+# Terminal 2 — open the ngrok tunnel to port 8000
+ngrok http 8000
+
+# ngrok shows you a public URL like:
+# Forwarding  https://a1b2-12-34-56-78.ngrok-free.app -> http://localhost:8000
+# Copy that URL — that is your live public endpoint</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">3 — test your public URL from anywhere</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Replace with your actual ngrok URL
+curl -X POST "https://a1b2-12-34-56-78.ngrok-free.app/api/get_price" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Google", "detailed": true}'
+
+# View interactive docs on the public URL too
+open https://a1b2-12-34-56-78.ngrok-free.app/docs</pre>
+  </div>
+  <div class="callout warn">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-text"><strong>ngrok URL changes every restart</strong> on the free plan. For a permanent URL either upgrade to ngrok paid ($10/mo) or deploy to Fly.io (next section) — which gives you a stable HTTPS URL for free.</div>
+  </div>
+</div>
+
+<div class="section" id="fly-deploy">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Your Price Server — 04</span>
+      <h2>Deploy to Fly.io</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('fly-deploy','Deploy to Fly.io')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>Clip</button>
+  </div>
+  <div class="prose">
+    <p>Fly.io gives your server a permanent public HTTPS URL at no cost for small apps. Unlike ngrok, it keeps running when your Mac is off. Here is everything from zero to live.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">1 — install flyctl and sign up</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Install flyctl (Fly.io CLI)
+brew install flyctl
+
+# Sign up or log in
+fly auth signup    # new account
+fly auth login     # existing account</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">2 — add a Dockerfile to your project</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Create Dockerfile in the same folder as priceserver.py
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy server code
+COPY priceserver.py .
+
+# Fly.io expects port 8080 by default
+EXPOSE 8080
+
+# Start the server on 8080
+CMD ["python", "-c", "import uvicorn; import priceserver; uvicorn.run(priceserver.app, host='0.0.0.0', port=8080)"]</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">3 — create requirements.txt if you do not have one</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Run this inside your activated venv to capture exact versions
+pip freeze > requirements.txt
+
+# Or write it manually — these are all priceserver.py needs
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+pydantic>=2.0.0</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">4 — launch and deploy</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Run this once from your project folder
+# Fly detects the Dockerfile and walks you through setup
+fly launch
+
+# It will ask:
+#   App name: price-server-nicholas  (or whatever you choose)
+#   Region: pick closest to you (e.g. ewr for US East)
+#   PostgreSQL? No
+#   Redis? No
+
+# Then deploy
+fly deploy
+
+# When it finishes you get a permanent URL:
+# https://price-server-nicholas.fly.dev
+
+# Test it immediately
+curl -X POST "https://price-server-nicholas.fly.dev/api/get_price" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Apple", "detailed": true}'</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">5 — useful fly commands after deployment</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Check your app is running
+fly status
+
+# View live logs (great for debugging)
+fly logs
+
+# Redeploy after making changes to priceserver.py
+fly deploy
+
+# Open your live app in the browser
+fly open
+
+# SSH into the running container
+fly ssh console</pre>
+  </div>
+  <div class="callout tip">
+    <div class="callout-icon">✅</div>
+    <div class="callout-text">Fly.io free tier gives you 3 shared VMs and 160GB outbound transfer per month — more than enough for a demo server. Your URL <code>https://your-app.fly.dev</code> never changes and works 24/7 even when your Mac is off.</div>
+  </div>
+</div>
+
+<div class="section" id="linkedin">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Your Price Server — 05</span>
+      <h2>LinkedIn Post — Show Your Work</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('linkedin','LinkedIn Post Template')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>Clip</button>
+  </div>
+  <div class="prose">
+    <p>You built something real and deployable. This is the LinkedIn post that signals MCP expertise to hiring managers, platform vendors, and potential clients — without sounding like you are selling anything.</p>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">LinkedIn post — copy and edit</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre>I just deployed my first MCP-compatible financial data server.
+
+It takes a natural language query — "Apple", "Microsft" (yes, a typo) — 
+resolves it to a ticker using fuzzy matching, and returns a full quote: 
+price, day range, P/E, market cap, 52-week range.
+
+Built with FastAPI + Pydantic, deployed on Fly.io, accessible via a 
+stable public HTTPS endpoint.
+
+Next step: wrap it in an MCP server so any AI agent — Claude, Cursor, 
+anything — can call it without any custom integration code.
+
+This is what "making enterprise data queryable by AI" actually looks like.
+
+Live endpoint: https://your-app.fly.dev/docs
+GitHub: https://github.com/nrbessmer/[your-repo]
+
+#MCP #AIAgents #FastAPI #Python #FinancialData</pre>
+  </div>
+  <div class="code-block">
+    <div class="code-head"><span class="code-fname">What to screenshot for the post</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg> Copy</button></div>
+    <pre># Screenshot 1: the Swagger UI at /docs — shows professional API design
+open https://your-app.fly.dev/docs
+
+# Screenshot 2: a curl response — shows it actually works
+curl -X POST "https://your-app.fly.dev/api/get_price" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "Google", "detailed": true}' | python3 -m json.tool
+
+# Screenshot 3: fly status output — shows it is live on real infrastructure
+fly status</pre>
+  </div>
+  <div class="callout you">
+    <div class="callout-icon">💡</div>
+    <div class="callout-text"><strong>The follow-up post writes itself:</strong> once you wrap priceserver.py in an MCP server (see the REST API Wrapper section), post again: "Now any AI agent can query live financial data through MCP — no integration code needed." That two-post sequence shows the full stack and positions you as someone who builds, not just talks.</div>
+  </div>
+</div>
+
+
+<!-- ══════ VS REST ══════ -->
+<div class="section" id="vs-rest">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Reference — 01</span>
+      <h2>MCP vs REST API</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('vs-rest', 'MCP vs REST API')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <table class="data-table">
+    <thead><tr><th>Dimension</th><th>REST API</th><th>MCP Server</th></tr></thead>
+    <tbody>
+      <tr><td>Primary callers</td><td>Web apps, mobile apps, services</td><td>AI agents and models</td></tr>
+      <tr><td>Discovery</td><td>Manual — read OpenAPI docs, write integration</td><td class="yes">Automatic — client discovers at connect time</td></tr>
+      <tr><td>Invocation style</td><td>HTTP verbs and URLs</td><td>Named tool calls with typed arguments</td></tr>
+      <tr><td>Tool selection</td><td>Developer hardcodes which endpoints to call</td><td class="yes">AI decides based on natural language descriptions</td></tr>
+      <tr><td>Context awareness</td><td class="no">Stateless — no conversation context</td><td>Session-aware — client maintains conversation</td></tr>
+      <tr><td>Streaming responses</td><td>Optional (SSE/WebSocket)</td><td class="yes">Built in via SSE transport</td></tr>
+      <tr><td>Compatible with Claude Desktop</td><td class="no">No</td><td class="yes">Yes — native support</td></tr>
+      <tr><td>Best when</td><td>Callers are apps, need standard HTTP compatibility</td><td>Callers are AI agents, want auto-discovery</td></tr>
+      <tr><td>Migration path</td><td colspan="2">Keep your REST API — wrap it with MCP (2–4 hrs). Both coexist.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════ CHECKLIST ══════ -->
+<div class="section" id="checklist">
+  <div class="section-header">
+    <div class="section-header-left">
+      <span class="section-tag">Reference — 02</span>
+      <h2>Launch Checklist</h2>
+    </div>
+    <button class="clip-btn" onclick="clipSection('checklist', 'Launch Checklist')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+      Clip
+    </button>
+  </div>
+  <div class="prose">
+    <ul>
+      <li><strong>Tool descriptions</strong> — every tool has a clear description covering what it does, when to call it, when NOT to call it, and what it returns</li>
+      <li><strong>Input validation</strong> — every argument is validated before touching real data; errors return helpful messages</li>
+      <li><strong>Error handling</strong> — all exceptions are caught; internal details never reach the LLM</li>
+      <li><strong>Authentication</strong> — Bearer token auth on all remote endpoints; keys stored in environment variables</li>
+      <li><strong>Rate limiting</strong> — per-client or per-key limits to prevent runaway agents or abuse</li>
+      <li><strong>Logging</strong> — every tool call is logged with timestamp, arguments, and outcome</li>
+      <li><strong>Inspector tested</strong> — all tools verified in <code>mcp dev server.py</code> before connecting a live agent</li>
+      <li><strong>Timeouts</strong> — every external call (DB, API) has a reasonable timeout set</li>
+      <li><strong>Read-only SQL</strong> — if you expose a SQL tool, block all non-SELECT statements explicitly</li>
+      <li><strong>Secrets in env</strong> — no API keys, passwords, or connection strings in source code</li>
+      <li><strong>Health endpoint</strong> — <code>/health</code> returns 200 for monitoring and deployment checks</li>
+      <li><strong>Graceful shutdown</strong> — server handles SIGTERM cleanly without dropping active requests</li>
+    </ul>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ── COPY CODE ──
+function copyCode(btn) {
+  const text = btn.closest('.code-block').querySelector('pre').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="2,8 6,12 14,4"/></svg> Copied';
+    toast('Code copied');
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = copyIcon + ' Copy';
+    }, 2000);
+  });
+}
+
+const copyIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="2" width="9" height="11" rx="1.5"/><path d="M3 4H2a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1v-1"/></svg>';
+
+// ── CLIPS ──
+const clips = {};
+
+function clipSection(id, title) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (clips[id]) {
+    delete clips[id];
+    el.querySelector('.clip-btn').classList.remove('clipped');
+    toast('Removed from clips');
+  } else {
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('button').forEach(b => b.remove());
+    clips[id] = { title, text: clone.innerText.trim() };
+    el.querySelector('.clip-btn').classList.add('clipped');
+    toast('"' + title + '" clipped');
+  }
+  renderClips();
+  updateBadge();
+}
+
+function removeClip(id) {
+  const el = document.getElementById(id);
+  if (el) el.querySelector('.clip-btn')?.classList.remove('clipped');
+  delete clips[id];
+  renderClips();
+  updateBadge();
+}
+
+function renderClips() {
+  const list = document.getElementById('clippedList');
+  const keys = Object.keys(clips);
+  if (!keys.length) {
+    list.innerHTML = '<div class="clipped-empty">No sections clipped yet.<br>Click <strong>Clip</strong> next to any section heading.</div>';
+    return;
+  }
+  list.innerHTML = keys.map(id => `
+    <div class="clipped-item">
+      <div class="clipped-item-title">${clips[id].title}</div>
+      <div class="clipped-item-preview">${clips[id].text.slice(0,120)}…</div>
+      <button class="clipped-remove" onclick="removeClip('${id}')">×</button>
+    </div>`).join('');
+}
+
+function updateBadge() {
+  const n = Object.keys(clips).length;
+  const b = document.getElementById('clipCount');
+  b.textContent = n;
+  b.classList.toggle('on', n > 0);
+}
+
+function copyAllClipped() {
+  const keys = Object.keys(clips);
+  if (!keys.length) return;
+  const md = keys.map(id => '## ' + clips[id].title + '\n\n' + clips[id].text).join('\n\n---\n\n');
+  navigator.clipboard.writeText(md).then(() => toast('All clips copied'));
+}
+
+function exportClipped() {
+  const keys = Object.keys(clips);
+  if (!keys.length) { toast('Nothing clipped'); return; }
+  const md = keys.map(id => '## ' + clips[id].title + '\n\n' + clips[id].text).join('\n\n---\n\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], {type:'text/markdown'}));
+  a.download = 'mcp-notes.md';
+  a.click();
+  toast('Exported mcp-notes.md');
+}
+
+function togglePanel() {
+  document.getElementById('clippedPanel').classList.toggle('open');
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ── ACTIVE NAV ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      const a = document.querySelector('.nav-link[href="#' + e.target.id + '"]');
+      if (a) a.classList.add('active');
+    }
+  });
+}, { rootMargin: '-15% 0px -65% 0px' });
+
+document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+
+</body>
+</html>
